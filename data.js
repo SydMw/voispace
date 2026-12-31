@@ -1,7 +1,8 @@
 // Everything the site shows. The homes are samples until the client sends the real ones.
 const SITE = {
   phone: "0727 913 094", whatsapp: "254727913094",
-  minNights: 2 // the shortest stay
+  minNights: 2, // the shortest stay
+  sheet: "" // link to the Google Sheet with the taken nights
 };
 const HOMES = [
   ["mbuyu-house", "Mbuyu House", "Mwakingali", "Whole house", 6, 3, 2, 9500, "Wi-Fi, Kitchen, Parking, Garden", "A three bedroom house with a shaded veranda for the evenings."],
@@ -16,7 +17,6 @@ const HOMES = [
   ["maua-studio", "Maua Studio", "Mwakingali", "Studio", 2, 1, 1, 3500, "Wi-Fi, Kitchenette, Fan", "A small studio for two with its own entrance."],
   ["swala-studio", "Swala Studio", "Ikanga", "Studio", 2, 1, 1, 2800, "Wi-Fi, Kitchenette", "A studio for one or two people."]
 ].map(([id, name, area, type, guests, beds, baths, price, has, about]) => ({ id, name, area, type, guests, beds, baths, price, has: has.split(", "), about }));
-// Nights that are not free: home, first night, day it is free again. Only dates go here, never names.
-// Example: ["mbuyu-house", "2027-01-10", "2027-01-13"]
-const BOOKED = [
-];
+// Nights that are not free: home, first night, day it is free again.
+// Filled from the Google Sheet by sheet.js.
+const BOOKED = [];

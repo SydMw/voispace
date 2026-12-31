@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>VoiSpace: homes to stay in Voi</title><meta name="description" content="Homes to stay in Voi, Kenya. Choose your nights, pay by M-Pesa and deal with one team."><link rel="icon" href="logo.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=3"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=4"></head>
 <body class="night"><header id="top"></header>
 <main>
 <section class="hero"><svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -24,7 +24,7 @@
 <details><summary>When do I get the directions?</summary><p>We send them to your phone before you arrive.</p></details>
 <details><summary>What if I need to cancel?</summary><p>Message VoiSpace as early as you can.</p></details></div></div></section></main>
 <footer id="foot"></footer>
-<script src="data.js?v=3"></script><script src="core.js?v=3"></script><script>
+<script src="data.js?v=4"></script><script src="core.js?v=4"></script><script src="sheet.js?v=4"></script><script>
 {
   $("area").innerHTML = `<option value="">Anywhere in Voi</option>` + [...new Set(HOMES.map(h => h.area))].sort().map(a => `<option>${a}</option>`).join("");
   $("area").value = params.get("area") || ""; if ($("area").selectedIndex < 0) $("area").value = "";
@@ -34,8 +34,10 @@
     // Choosing a check in fills the shortest stay, so nobody can pick one night.
     if ($("from").value && (!$("to").value || $("to").value < $("to").min)) $("to").value = $("to").min;
   };
-  const show = () => {
-    const [area, from, to, guests] = ["area", "from", "to", "guests"].map(f => $(f).value), dated = from && to;
+  let asked;
+  const show = again => {
+    // A change in the sheet redraws the last search, not one the guest is still typing.
+    const [area, from, to, guests] = asked = again === true ? asked : ["area", "from", "to", "guests"].map(f => $(f).value), dated = from && to;
     const found = HOMES.filter(h => (!area || h.area === area) && (!guests || h.guests >= +guests) && (!dated || canStay(h.id, from, to)));
     const by = { low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, big: (a, b) => b.guests - a.guests }[$("sort").value];
     if (by) found.sort(by);
@@ -48,8 +50,8 @@
       || `<div class="empty"><h3>No home is free for that search</h3><p>Try other dates, another area or fewer guests.</p></div>`;
   };
   $("from").addEventListener("change", limits);
-  $("sort").addEventListener("change", show);
+  $("sort").addEventListener("change", () => show(true));
   $("search").addEventListener("submit", e => { e.preventDefault(); if ($("to").value && !$("from").value) return $("from").focus(); limits(); show(); $("homes").scrollIntoView(); });
-  limits(); show(); if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  limits(); show(); watchDates(() => show(true)); if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 }
 </script></body></html>
