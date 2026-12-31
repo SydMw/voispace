@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>A home in Voi | VoiSpace</title><meta name="description" content="See the home, choose your nights and book with VoiSpace."><link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=1"></head>
+<body><header id="top"></header>
+<main class="in" id="main"></main>
+<footer id="foot"></footer>
+<script src="data.js?v=1"></script><script src="core.js?v=1"></script><script>
+{
+  const h = homeOf(params.get("id"));
+  if (!h) $("main").innerHTML = `<div class="band"><h1>We could not find that home</h1><p style="margin:16px 0 24px">It may have been taken off the site.</p><a class="btn" href="index.html#homes">See all homes</a></div>`;
+  else {
+    document.title = `${h.name}, ${h.area} | VoiSpace`;
+    let a = goodDate(params.get("from")), b = goodDate(params.get("to")), shift = 0, say = "";
+    if (!canStay(h.id, a, b)) a = b = "";
+    // Open on the month of the stay, or on next month when this one is nearly over.
+    const now = parse(today), at = a ? parse(a) : parse(addDay(today, 4));
+    shift = (at.getFullYear() - now.getFullYear()) * 12 + at.getMonth() - now.getMonth();
+    $("main").innerHTML = `<a class="crumb" href="index.html#homes">All homes</a><div class="stay"><div>${photo(h, 'class="big"')}
+      <h1>${h.name}</h1><p class="facts">${h.type} in ${h.area}, Voi. ${size(h)}.</p><p>${h.about}</p>
+      <h2>What it has</h2><ul class="has">${h.has.map(x => `<li>${x}</li>`).join("")}</ul>
+      <h2 id="pick">Choose your nights</h2><p class="note" id="say" role="status"></p><div class="cal" id="cal" style="margin-top:18px"></div><div class="calbar"><button class="text" id="clear" type="button">Clear dates</button><span class="row"><button class="text" id="prev" type="button">Earlier</button><button class="text" id="next" type="button">Later</button></span></div></div>
+      <form class="panel sticky" id="go"><p class="price"><b>${money(h.price)}</b> a night</p><div class="dates"><div><small>Check in</small><b id="a"></b></div><div><small>Check out</small><b id="b"></b></div></div>
+      <label>Guests<select id="guests">${Array.from({ length: h.guests }, (_, i) => `<option value="${i + 1}">${many(i + 1, "guest")}</option>`).join("")}</select></label><div class="sum" id="sum" hidden></div><button class="btn" id="book"></button><p class="note">You pay VoiSpace by M-Pesa. Every stay is ${SITE.minNights} nights or more.</p></form></div>`;
+    $("guests").value = Math.min(h.guests, Math.max(1, parseInt(params.get("guests")) || Math.min(2, h.guests)));
+    // The last day a guest who arrives on day a can leave: the first night that is taken.
+    const limit = () => { let d = a; while (free(h.id, d) && nights(a, d) < 60) d = addDay(d); return d; };
+    const draw = focus => {
+      const end = a && !b ? limit() : "";
+      months($("cal"), shift, 2, d => {
+        if (d === a || d === b) return { cls: "end", label: d === a ? "check in" : "check out" };
+        if (a && b && d > a && d < b) return { cls: "mid", label: "your stay" };
+        if (d < today) return { off: true };
+        if (end && d > a && d <= end) return { label: nights(a, d) < SITE.minNights ? "too short" : "check out here" };
+        if (!free(h.id, d)) return { cls: "taken", off: true, label: "taken" };
+        if (!canStart(h.id, d)) return { off: true, label: "not enough free nights to arrive here" };
+        return { label: "free" };
+      });
+      $("say").textContent = say || (!a ? "Tap the day you arrive. Crossed out nights are taken." : !b ? "Now tap the day you leave." : `${human(a)} to ${human(b)}`);
+      $("a").textContent = a ? short(a) : "Choose"; $("b").textContent = b ? short(b) : "Choose";
+      $("sum").hidden = !b; $("clear").hidden = !a; $("prev").hidden = !shift;
+      if (b) $("sum").innerHTML = `<div><span>${money(h.price)} x ${many(nights(a, b), "night")}</span><span>${money(h.price * nights(a, b))}</span></div><div class="total"><span>Total</span><span>${money(h.price * nights(a, b))}</span></div>`;
+      $("book").textContent = b ? "Book this home" : "Choose your nights";
+      if (focus) $("cal").querySelector(`[data-d="${focus}"]`)?.focus({ preventScroll: true });
+    };
+    $("cal").addEventListener("click", e => {
+      const d = e.target.closest("button")?.dataset.d; if (!d) return;
+      say = "";
+      if (a && !b && d > a && d <= limit()) { if (nights(a, d) < SITE.minNights) say = `The shortest stay is ${SITE.minNights} nights. Please choose a later day.`; else b = d; }
+      else if (canStart(h.id, d)) { a = d; b = ""; }
+      draw(d);
+    });
+    $("clear").addEventListener("click", () => { a = b = say = ""; draw(); });
+    $("next").addEventListener("click", () => { shift++; draw(); }); $("prev").addEventListener("click", () => { shift--; draw(); });
+    $("go").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!b) return $("pick").scrollIntoView();
+      location.href = `book.html?${new URLSearchParams({ id: h.id, from: a, to: b, guests: $("guests").value })}`;
+    });
+    draw();
+  }
+}
+</script></body></html>

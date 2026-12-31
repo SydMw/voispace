@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Office | VoiSpace</title><meta name="description" content="VoiSpace staff see bookings, guests and money owed to hosts."><link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=1"></head>
+<body data-staff="office"><header id="top"></header>
+<main class="in work" id="main"></main>
+<footer id="foot"></footer>
+<script src="data.js?v=1"></script><script src="core.js?v=1"></script><script>
+{
+  let tab = "bookings", ask = "";
+  const draw = () => {
+    const all = [...DB.bookings].sort((x, y) => x.from < y.from ? -1 : 1), live = all.filter(b => !b.cancelled), sum = (l, f) => l.reduce((t, b) => t + f(b), 0);
+    const owed = live.filter(b => !b.hostPaid), now = owed.filter(b => addDay(b.from, 1) <= today), arriving = live.filter(b => b.from === today);
+    const by = [...new Set(owed.map(b => homeOf(b.home).host))].map(host => ({ host, l: owed.filter(b => homeOf(b.home).host === host) }));
+    const row = b => { const h = homeOf(b.home), chat = `https://wa.me/254${b.phone.replace(/\D/g, "").slice(1)}`; return `<tr class="${b.cancelled ? "gone" : ""}"><td><b>${b.id}</b><small>${b.id === DB.latest ? "Newest" : ""}</small></td><td><b>${esc(b.name)}</b><small>${b.mine ? `<a href="${chat}" target="_blank" rel="noopener">${esc(b.phone)}</a>` : esc(b.phone)}</small></td><td>${h.name}<small>Host: ${h.host}</small></td><td>${short(b.from)} to ${short(b.to)}<small>${many(nights(b.from, b.to), "night")}, ${many(b.guests, "guest")}, ${b.arriving.toLowerCase()}</small></td><td class="num"><b>${money(b.total)}</b><small>Host: ${money(toHost(b))}</small></td><td>${b.cancelled ? "Cancelled" : b.from <= today ? (b.to > today ? "Staying now" : "Left") : ask === b.id ? `<button class="btn small" data-kill="${b.id}">Yes, cancel</button> <button class="text" data-keep>Keep it</button>` : `<button class="text" data-ask="${b.id}">Cancel</button>`}</td></tr>`; };
+    $("main").innerHTML = `<div class="head"><div><h1>${human(today)}</h1><p class="note">In the finished site, only VoiSpace staff can open this page. Bookings here are samples, apart from the ones you make.</p></div></div>
+    <div class="figures"><div><b>${arriving.length}</b><span>arriving today</span></div><div><b>${money(sum(live, b => b.total))}</b><span>paid by guests</span></div><div><b>${money(sum(owed, toHost))}</b><span>still owed to hosts</span></div><div><b>${money(sum(live, b => b.total - toHost(b)))}</b><span>VoiSpace share at ${SITE.commission * 100}% (example)</span></div></div>
+    <div class="tabs">${[["bookings", "Bookings"], ["hosts", `Pay hosts${now.length ? ` (${now.length} due)` : ""}`], ["homes", "Homes"]].map(([k, t]) => `<button type="button" data-tab="${k}" aria-pressed="${tab === k}">${t}</button>`).join("")}</div>
+    ${tab === "bookings" ? `<div class="scroll"><table class="cards"><thead><tr><th>Booking</th><th>Guest</th><th>Home</th><th>Stay</th><th class="num">Paid</th><th>Status</th></tr></thead><tbody>${all.map(row).join("")}</tbody></table></div>`
+    : tab === "hosts" ? `<p class="note" style="margin-bottom:18px">A stay can be paid the day after the guest checks in. You send the M-Pesa payment yourself, then mark it here.</p><div class="stack">${by.map(({ host, l }) => `<section><div class="head" style="margin-bottom:12px"><h2>${host}</h2><b>${money(sum(l, toHost))} owed</b></div><ul class="list">${l.map(b => `<li><div><b>${homeOf(b.home).name}</b><br><span class="note">${b.id}, ${short(b.from)} to ${short(b.to)}. Guest paid ${money(b.total)}, VoiSpace keeps ${money(b.total - toHost(b))}.</span></div><div class="amt">${money(toHost(b))}<br>${addDay(b.from, 1) <= today ? `<button class="btn small" data-paid="${b.id}" style="margin-top:6px">Mark as paid</button>` : `<span class="note" style="font-weight:400">From ${short(addDay(b.from, 1))}</span>`}</div></li>`).join("")}</ul></section>`).join("") || "<p>Every host has been paid.</p>"}</div>`
+    : `<div class="scroll"><table class="cards"><thead><tr><th>Home</th><th>Host</th><th>Area</th><th>Sleeps</th><th class="num">A night</th><th>Next guest</th></tr></thead><tbody>${HOMES.map(h => { const n = live.find(b => b.home === h.id && b.to > today); return `<tr><td><b><a href="stay.html?id=${h.id}">${h.name}</a></b></td><td>${h.host}</td><td>${h.area}</td><td>${many(h.guests, "guest")}</td><td class="num">${money(h.price)}</td><td>${n ? `${short(n.from)} to ${short(n.to)}` : "None yet"}</td></tr>`; }).join("")}</tbody></table></div>`}
+    <button class="text" type="button" id="reset" style="margin-top:34px">Clear my test bookings</button>`;
+  };
+  $("main").addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return; const d = t.dataset, find = id => DB.bookings.find(b => b.id === id);
+    if (d.tab) tab = d.tab; else if (d.ask) ask = d.ask; else if ("keep" in d) ask = "";
+    else if (d.kill) { find(d.kill).cancelled = true; ask = ""; save(); } else if (d.paid) { find(d.paid).hostPaid = true; save(); }
+    else if (t.id === "reset") { try { localStorage.removeItem(KEY); } catch {} return location.reload(); }
+    draw();
+  });
+  draw();
+}
+</script></body></html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>VoiSpace: homes to stay in Voi</title><meta name="description" content="Homes to stay in Voi, Kenya. Choose your nights, pay by M-Pesa and deal with one team."><link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=1"></head>
+<body class="night"><header id="top"></header>
+<main>
+<section class="hero"><svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15212e"/><stop offset=".55" stop-color="#2f4457"/><stop offset=".8" stop-color="#a88a5f"/><stop offset="1" stop-color="#dcb878"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0h1440v640H0z"/><path fill="#5b6470" d="M0 480c90-40 150-60 240-62 100-2 150 40 240 30 120-14 180-120 300-126 100-4 150 70 240 74 70 2 110-56 190-62 110-8 160 50 230 70v396H0z"/>
+<path fill="#3c4d5e" d="M0 545c120-20 200-60 310-56 130 6 190 54 320 50 150-4 230-90 370-84 120 6 170 60 280 64 70 2 110-14 160-20v301H0z"/>
+<circle cx="1016" cy="470" r="40" fill="#ecc983"/>
+<path fill="#24364a" d="M0 590c200-40 380-20 560-18 240 4 340-34 520-28 150 6 240 30 360 26v230H0z"/>
+<g fill="#121d29"><path d="M0 640c260-30 520-24 760-26 260-2 460-14 680-8v194H0z"/><path d="M848 624v-54l92-78 76 62 76-62 92 78v54z"/><path d="M884 560v-92h18v92zM1130 560v-92h18v92z"/><path d="M668 624v-34l42-28 42 28v34z"/>
+<path d="M1314 620c4-40 2-68-8-92-26-20-52-26-78-26 14-20 48-30 86-30 48-2 96 8 116 30-30-2-68 4-94 26-8 26-8 54-4 92z"/></g>
+<g fill="#e6bf74"><path d="M898 578h24v26h-24zM938 578h24v26h-24zM1070 578h24v26h-24zM1110 578h24v26h-24zM700 596h18v16h-18z"/></g></svg><div class="in"><h1>Your home in Voi and beyond</h1><p class="lead">Choose a home, pay by M-Pesa, and talk to one team from booking to check out.</p><div class="gap"></div>
+<form class="search" id="search"><label>Area<select id="area"></select></label><label>Check in<input type="date" id="from"></label><label>Check out<input type="date" id="to"></label><label>Guests<input type="number" id="guests" min="1" max="20" placeholder="Any"></label><button class="btn">Show homes</button></form></div></section>
+<section class="band" id="homes"><div class="in"><div class="head"><div><h2 id="count" aria-live="polite">Homes in Voi</h2><p class="note" id="sub"></p></div><label>Sort by<select id="sort"><option value="">Our order</option><option value="low">Lowest price</option><option value="high">Highest price</option><option value="big">Most guests</option></select></label></div><div class="homes" id="list"></div></div></section>
+<section class="band how" id="how"><div class="in"><h2>One team from booking to check out</h2><ol><li><h3>Choose your nights</h3><p>The calendar shows what is free. Every stay is two nights or more.</p></li><li><h3>Pay VoiSpace by M-Pesa</h3><p>We keep the nights for you while you pay. You get a booking number straight away.</p></li><li><h3>We look after your stay</h3><p>We send directions before you arrive and answer the phone if you need anything.</p></li></ol></div></section>
+<section class="band owners"><div class="in"><div><h2>Own a BnB in Voi? We bring you the guests.</h2><p>You look after the home. VoiSpace finds the guest, takes the payment and answers the questions.</p><ul><li>Each booking goes on your calendar with a message to your phone</li><li>Block any night you need for yourself</li><li>We pay you after your guest checks in</li></ul><a class="btn gold" href="list.html">List your BnB</a></div>
+<div class="phone"><div><p class="from">VoiSpace</p><p class="sms" id="sms"></p><small>An example of the message an owner gets</small></div></div></div></section>
+<section class="band" id="questions"><div class="in faq"><h2>Questions guests ask</h2><div>
+<details open><summary>Who do I pay?</summary><p>You pay VoiSpace, never the owner of the home. The payment request comes to your own phone and you confirm it with your M-Pesa PIN there. We never ask for your PIN.</p></details>
+<details><summary>Can I stay for one night?</summary><p>No. Every booking is for two nights or more.</p></details>
+<details><summary>Who do I call if something is wrong?</summary><p>Call or message VoiSpace. We speak to the owner for you.</p></details>
+<details><summary>When do I get the directions?</summary><p>We send them to your phone before you arrive.</p></details>
+<details><summary>What if I need to cancel?</summary><p>The refund rules will go here once VoiSpace has agreed them.</p></details></div></div></section></main>
+<footer id="foot"></footer>
+<script src="data.js?v=1"></script><script src="core.js?v=1"></script><script>
+{
+  $("area").innerHTML = `<option value="">Anywhere in Voi</option>` + [...new Set(HOMES.map(h => h.area))].sort().map(a => `<option>${a}</option>`).join("");
+  $("area").value = params.get("area") || ""; if ($("area").selectedIndex < 0) $("area").value = "";
+  $("from").value = goodDate(params.get("from")); $("to").value = goodDate(params.get("to")); $("guests").value = parseInt(params.get("guests")) || "";
+  const limits = () => {
+    $("from").min = today; $("to").min = addDay($("from").value || today, SITE.minNights);
+    // Choosing a check in fills the shortest stay, so nobody can pick one night.
+    if ($("from").value && (!$("to").value || $("to").value < $("to").min)) $("to").value = $("to").min;
+  };
+  const show = () => {
+    const [area, from, to, guests] = ["area", "from", "to", "guests"].map(f => $(f).value), dated = from && to;
+    const found = HOMES.filter(h => (!area || h.area === area) && (!guests || h.guests >= +guests) && (!dated || canStay(h.id, from, to)));
+    const by = { low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, big: (a, b) => b.guests - a.guests }[$("sort").value];
+    if (by) found.sort(by);
+    const q = new URLSearchParams(Object.entries({ area, from: dated ? from : "", to: dated ? to : "", guests }).filter(x => x[1]));
+    history.replaceState(null, "", (q.size ? "?" + q : location.pathname) + location.hash);
+    q.delete("area");
+    $("count").textContent = `${many(found.length, "home")} in ${area || "Voi"}`;
+    $("sub").textContent = dated ? `Free from ${human(from)} to ${human(to)}` : "Add your dates to see what is free and the full price.";
+    $("list").innerHTML = found.map(h => `<article class="home"><div class="pic">${photo(h, 'loading="lazy"')}</div><h3><a href="stay.html?id=${h.id}${q.size ? "&" + q : ""}">${h.name}</a></h3><p>${h.type} in ${h.area}</p><p>${size(h)}</p><p class="price"><b>${money(h.price)}</b> a night${dated ? `, ${money(h.price * nights(from, to))} for ${many(nights(from, to), "night")}` : ""}</p></article>`).join("")
+      || `<div class="empty"><h3>No home is free for that search</h3><p>Try other dates, another area or fewer guests.</p></div>`;
+  };
+  $("from").addEventListener("change", limits);
+  $("sort").addEventListener("change", show);
+  $("search").addEventListener("submit", e => { e.preventDefault(); if ($("to").value && !$("from").value) return $("from").focus(); limits(); show(); $("homes").scrollIntoView(); });
+  const a = addDay(today, 8), h = HOMES[1];
+  $("sms").textContent = `New booking for ${h.name}. ${short(a)} to ${short(addDay(a, 2))}, 2 guests, name Grace. It is on your calendar. You will receive ${money(h.price * 2 * (1 - SITE.commission))} on ${short(addDay(a, 1))}.`;
+  limits(); show(); if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+}
+</script></body></html>
