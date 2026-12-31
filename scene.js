@@ -17,9 +17,11 @@
         float sky=(1.-smoothstep(.2,.4,p.y))*smoothstep(.04,.4,far);
         float land=smoothstep(.52,.95,p.y);
         vec2 q=p;
-        q.x-=sky*.062/wide*sin(t*.09); q.y+=sky*.007*sin(t*.16+p.x*wide*5.);
+        q.y+=sky*.007*sin(t*.16+p.x*wide*5.);
         q.x+=land*.0028/wide*(sin(t*1.1+p.x*wide*7.+p.y*4.)+.5*sin(t*1.9+p.x*wide*15.));
-        vec3 c=texture2D(pic,q).rgb;
+        // The clouds flow one way: two copies move along, each fading out before it starts again.
+        float a=fract(t/8.), b=fract(t/8.+.5); vec2 flow=vec2(sky*.17/wide,0.);
+        vec3 c=mix(texture2D(pic,q-flow*(a-.5)).rgb, texture2D(pic,q-flow*(b-.5)).rgb, smoothstep(.2,.8,abs(a*2.-1.)));
         c+=vec3(1.,.62,.28)*exp(-far*far*22.)*(.09+.07*sin(t*.7))*(1.-smoothstep(.42,.46,p.y));
         gl_FragColor=vec4(c,1.);
       }`);
