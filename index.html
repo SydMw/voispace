@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>VoiSpace: homes to stay in Voi</title><meta name="description" content="Homes to stay in Voi, Kenya. Choose your nights, pay by M-Pesa and deal with one team."><link rel="icon" href="logo.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=13"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=14"></head>
 <body class="night"><header id="top"></header>
 <main>
 <section class="hero" id="hero"><div class="scene" aria-hidden="true"><picture><source media="(max-width:640px)" srcset="photos/tsavo-sunset-phone.jpg"><img id="photo" src="photos/tsavo-sunset.jpg" alt="" fetchpriority="high"></picture></div><div class="in"><h1>Your home in Voi and beyond</h1><p class="lead">Choose a home, book on WhatsApp, and talk to one team from booking to check out.</p><div class="gap"></div>
@@ -15,8 +15,8 @@
 <details><summary>Who do I call if something is wrong?</summary><p>Call or message VoiSpace. We speak to the owner for you.</p></details>
 <details><summary>When do I get the directions?</summary><p>We send them to your phone before you arrive.</p></details>
 <details><summary>What if I need to cancel?</summary><p>Message VoiSpace as early as you can.</p></details></div></div></section></main>
-<footer id="foot"></footer><p class="credit">Front photo: <a href="https://commons.wikimedia.org/wiki/File:Tsavo_West,_Kenya_-_Sunset.jpg" target="_blank" rel="noopener">Tsavo West sunset by Nina R</a>, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>, cropped and animated.</p>
-<script src="data.js?v=13"></script><script src="core.js?v=13"></script><script src="sheet.js?v=13"></script><script src="scene.js?v=13"></script><script>
+<footer id="foot"></footer>
+<script src="data.js?v=14"></script><script src="core.js?v=14"></script><script src="sheet.js?v=14"></script><script src="scene.js?v=14"></script><script>
 {
   $("area").innerHTML = `<option value="">Anywhere in Voi</option>` + [...new Set(HOMES.map(h => h.area))].sort().map(a => `<option>${a}</option>`).join("");
   $("area").value = params.get("area") || ""; if ($("area").selectedIndex < 0) $("area").value = "";

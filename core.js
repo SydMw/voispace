@@ -38,5 +38,5 @@ const mark = `<svg class="mark" viewBox="414 163 252 252" fill="none" stroke="cu
 const brand = `<a class="brand" href="index.html" aria-label="VoiSpace, home page">${mark}<span>VOI<em>SPACE</em></span></a>`;
 $("top").innerHTML = `<div class="in">${brand}<nav aria-label="Main"><a href="index.html#homes">Homes</a><a href="index.html#how">How it works</a><a href="index.html#questions">Questions</a></nav></div>`;
 $("foot").innerHTML = `<div class="in"><div>${brand}<p>Your home in Voi and beyond</p></div>
-  <div><h3>Guests</h3><a href="index.html#homes">Find a home</a><a href="index.html#how">How it works</a><a href="index.html#questions">Questions</a></div>
+  <div><h3>Guests</h3><a href="index.html#homes">Find a home</a><a href="index.html#how">How it works</a><a href="index.html#questions">Questions</a><a href="credits.html">Photo credits</a></div>
   <div><h3>Talk to us</h3><a href="tel:+${SITE.whatsapp}">${SITE.phone}</a><a href="${esc(wa("Hello VoiSpace, I have a question."))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`;
