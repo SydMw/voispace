@@ -1,7 +1,7 @@
 // Brings the front photo to life: the clouds drift, the sun glows and the branches stir.
 // Without WebGL, or when the guest's device asks for less movement, the plain photo stays.
 {
-  const hero = document.getElementById("hero"), photo = document.getElementById("photo"), button = document.getElementById("still");
+  const hero = document.getElementById("hero"), photo = document.getElementById("photo");
   const canvas = document.createElement("canvas");
   const gl = !matchMedia("(prefers-reduced-motion:reduce)").matches && canvas.getContext("webgl", { alpha: false, antialias: false });
   if (gl) {
@@ -35,14 +35,14 @@
       const at = name => gl.getUniformLocation(program, name), T = at("t"), W = at("wide"), B = at("box");
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       for (const [k, x] of [["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"], ["MIN_FILTER", "LINEAR"], ["MAG_FILTER", "LINEAR"]]) gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + k], gl[x]);
-      let time = 0, last = 0, frame = 0, stopped = false, away = false, loaded = false, lost = false;
+      let time = 0, last = 0, frame = 0, away = false, loaded = false, lost = false;
       const draw = () => { gl.uniform1f(T, time); gl.drawArrays(gl.TRIANGLES, 0, 3); };
       const step = now => {
         frame = requestAnimationFrame(step);
         if (now - last < 30) return; // about 30 pictures a second is smooth enough and easy on the battery
         time += last ? Math.min(now - last, 100) / 1000 : 0; last = now; draw();
       };
-      const run = () => { cancelAnimationFrame(frame); last = 0; if (loaded && !stopped && !away && !lost) frame = requestAnimationFrame(step); };
+      const run = () => { cancelAnimationFrame(frame); last = 0; if (loaded && !away && !lost) frame = requestAnimationFrame(step); };
       const fit = () => {
         if (!loaded || lost) return;
         const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.min(devicePixelRatio || 1, 1.5, 1920 / w), wide = photo.naturalWidth / photo.naturalHeight;
@@ -52,12 +52,11 @@
       const load = () => {
         if (!photo.naturalWidth || lost) return;
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, photo);
-        if (!loaded) { loaded = true; photo.closest(".scene").append(canvas); button.hidden = false; new ResizeObserver(fit).observe(canvas); }
+        if (!loaded) { loaded = true; photo.closest(".scene").append(canvas); new ResizeObserver(fit).observe(canvas); }
         fit(); run();
       };
       photo.addEventListener("load", load); if (photo.complete) load();
-      canvas.addEventListener("webglcontextlost", () => { lost = true; canvas.remove(); button.hidden = true; run(); });
-      button.onclick = () => { stopped = !stopped; button.firstChild.textContent = stopped ? "Play movement" : "Pause movement"; button.classList.toggle("off", stopped); run(); };
+      canvas.addEventListener("webglcontextlost", () => { lost = true; canvas.remove(); run(); });
       new IntersectionObserver(e => { away = !e[0].isIntersecting; run(); }).observe(hero);
     }
   }
