@@ -14,29 +14,10 @@ const homeOf = id => HOMES.find(h => h.id === id);
 const size = h => `${many(h.guests, "guest")}, ${many(h.beds, "bedroom")}, ${many(h.baths, "bathroom")}`;
 const photo = (h, more = "") => `<img src="photos/${h.id}.jpg" alt="${esc(h.name)}" width="960" height="624" ${more}>`;
 const wa = text => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
-const first = name => name.split(" ")[0];
-const toHost = b => b.total - Math.round(b.total * SITE.commission);
 const goodDate = s => /^\d{4}-\d\d-\d\d$/.test(s || "") && iso(parse(s)) === s && s >= today ? s : "";
 
-// The design keeps its bookings in this browser only, so the guest and office screens agree.
-const KEY = "voispace-design";
-const DB = (() => {
-  let old = {};
-  try { old = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-  if (old.day === today) return old;
-  const mine = (old.bookings || []).filter(b => b.mine);
-  const taken = (h, a, b) => mine.some(m => m.home === h && !m.cancelled && a < m.to && b > m.from);
-  const sample = SAMPLE.map(([home, start, n, name, guests, arriving, hostPaid], i) => {
-    const from = addDay(today, start);
-    return { id: "VS" + (1031 + i), home, from, to: addDay(from, n), guests, name, phone: "0700 555 0" + (11 + i), arriving, total: homeOf(home).price * n, hostPaid };
-  }).filter(b => !taken(b.home, b.from, b.to));
-  return { day: today, next: old.next || 1038, bookings: [...sample, ...mine], blocks: old.blocks || { "acacia-cabin": [addDay(today, 3), addDay(today, 4)] } };
-})();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch {} };
-save();
-const bookingOn = (home, d) => DB.bookings.find(b => b.home === home && !b.cancelled && d >= b.from && d < b.to);
-const blocked = (home, d) => (DB.blocks[home] || []).includes(d);
-const free = (home, d) => d >= today && !bookingOn(home, d) && !blocked(home, d);
+const booked = (home, d) => BOOKED.some(([h, a, b]) => h === home && d >= a && d < b);
+const free = (home, d) => d >= today && !booked(home, d);
 const freeAll = (home, a, b) => { for (let d = a; d < b; d = addDay(d)) if (!free(home, d)) return false; return true; };
 const canStart = (home, d) => freeAll(home, d, addDay(d, SITE.minNights));
 const canStay = (home, a, b) => !!a && !!b && nights(a, b) >= SITE.minNights && freeAll(home, a, b);
@@ -55,11 +36,7 @@ function months(el, start, count, day) {
 
 const mark = `<svg class="mark" viewBox="414 163 252 252" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="540" cy="289" r="122"/><path d="M467 323l36-57 37 40 36-40 37 57zM489 248v18"/><path d="M590 248v18" stroke="#c39c58"/><circle cx="540" cy="306" r="10" fill="#c39c58" stroke="none"/></svg>`;
 const brand = `<a class="brand" href="index.html" aria-label="VoiSpace, home page">${mark}<span>VOI<em>SPACE</em></span></a>`;
-const staff = document.body.dataset.staff;
-$("top").innerHTML = `<div class="in">${brand}<nav aria-label="Main">${staff
-  ? `<a href="office.html" aria-current="page">Office</a><a href="index.html">Guest site</a>`
-  : `<a href="index.html#homes">Homes</a><a href="index.html#how">How it works</a><a href="index.html#questions">Questions</a>`}</nav></div>`;
+$("top").innerHTML = `<div class="in">${brand}<nav aria-label="Main"><a href="index.html#homes">Homes</a><a href="index.html#how">How it works</a><a href="index.html#questions">Questions</a></nav></div>`;
 $("foot").innerHTML = `<div class="in"><div>${brand}<p>Your home in Voi and beyond</p></div>
   <div><h3>Guests</h3><a href="index.html#homes">Find a home</a><a href="index.html#how">How it works</a><a href="index.html#questions">Questions</a></div>
-  <div><h3>Staff</h3><a href="office.html">VoiSpace office</a></div>
   <div><h3>Talk to us</h3><a href="tel:+${SITE.whatsapp}">${SITE.phone}</a><a href="${esc(wa("Hello VoiSpace, I have a question."))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`;

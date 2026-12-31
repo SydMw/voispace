@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>A home in Voi | VoiSpace</title><meta name="description" content="See the home, choose your nights and book with VoiSpace."><link rel="icon" href="logo.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=2"></head>
+<title>A home in Voi | VoiSpace</title><meta name="description" content="See the home, choose your nights and book with VoiSpace on WhatsApp."><link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=3"></head>
 <body><header id="top"></header>
 <main class="in" id="main"></main>
 <footer id="foot"></footer>
-<script src="data.js?v=2"></script><script src="core.js?v=2"></script><script>
+<script src="data.js?v=3"></script><script src="core.js?v=3"></script><script>
 {
   const h = homeOf(params.get("id"));
   if (!h) $("main").innerHTML = `<div class="band"><h1>We could not find that home</h1><p style="margin:16px 0 24px">It may have been taken off the site.</p><a class="btn" href="index.html#homes">See all homes</a></div>`;
@@ -21,7 +21,7 @@
       <h2>What it has</h2><ul class="has">${h.has.map(x => `<li>${x}</li>`).join("")}</ul>
       <h2 id="pick">Choose your nights</h2><p class="note" id="say" role="status"></p><div class="cal" id="cal" style="margin-top:18px"></div><div class="calbar"><button class="text" id="clear" type="button">Clear dates</button><span class="row"><button class="text" id="prev" type="button">Earlier</button><button class="text" id="next" type="button">Later</button></span></div></div>
       <form class="panel sticky" id="go"><p class="price"><b>${money(h.price)}</b> a night</p><div class="dates"><div><small>Check in</small><b id="a"></b></div><div><small>Check out</small><b id="b"></b></div></div>
-      <label>Guests<select id="guests">${Array.from({ length: h.guests }, (_, i) => `<option value="${i + 1}">${many(i + 1, "guest")}</option>`).join("")}</select></label><div class="sum" id="sum" hidden></div><button class="btn" id="book"></button><p class="note">You pay VoiSpace by M-Pesa. Every stay is ${SITE.minNights} nights or more.</p></form></div>`;
+      <label>Guests<select id="guests">${Array.from({ length: h.guests }, (_, i) => `<option value="${i + 1}">${many(i + 1, "guest")}</option>`).join("")}</select></label><div class="sum" id="sum" hidden></div><a class="btn" id="book"></a><p class="note">WhatsApp opens with your message ready to send. VoiSpace confirms the nights and tells you how to pay by M-Pesa.</p></form></div>`;
     $("guests").value = Math.min(h.guests, Math.max(1, parseInt(params.get("guests")) || Math.min(2, h.guests)));
     // The last day a guest who arrives on day a can leave: the first night that is taken.
     const limit = () => { let d = a; while (free(h.id, d) && nights(a, d) < 60) d = addDay(d); return d; };
@@ -36,11 +36,14 @@
         if (!canStart(h.id, d)) return { off: true, label: "not enough free nights to arrive here" };
         return { label: "free" };
       });
-      $("say").textContent = say || (!a ? "Tap the day you arrive. Crossed out nights are taken." : !b ? "Now tap the day you leave." : `${human(a)} to ${human(b)}`);
+      $("say").textContent = say || (!a ? `Tap the day you arrive. Every stay is ${SITE.minNights} nights or more.${BOOKED.some(x => x[0] === h.id) ? " Crossed out nights are taken." : ""}` : !b ? "Now tap the day you leave." : `${human(a)} to ${human(b)}`);
       $("a").textContent = a ? short(a) : "Choose"; $("b").textContent = b ? short(b) : "Choose";
       $("sum").hidden = !b; $("clear").hidden = !a; $("prev").hidden = !shift;
       if (b) $("sum").innerHTML = `<div><span>${money(h.price)} x ${many(nights(a, b), "night")}</span><span>${money(h.price * nights(a, b))}</span></div><div class="total"><span>Total</span><span>${money(h.price * nights(a, b))}</span></div>`;
-      $("book").textContent = b ? "Book this home" : "Choose your nights";
+      const n = $("guests").value;
+      $("book").textContent = b ? "Book on WhatsApp" : "Choose your nights";
+      $("book").href = b ? wa(`Hello VoiSpace, I would like to book ${h.name} in ${h.area}.\nCheck in: ${human(a)}\nCheck out: ${human(b)}\nGuests: ${n}\nTotal: ${money(h.price * nights(a, b))} for ${many(nights(a, b), "night")}\nIs it free?`) : "#pick";
+      if (b) { $("book").target = "_blank"; $("book").rel = "noopener"; } else $("book").removeAttribute("target");
       if (focus) $("cal").querySelector(`[data-d="${focus}"]`)?.focus({ preventScroll: true });
     };
     $("cal").addEventListener("click", e => {
@@ -52,11 +55,8 @@
     });
     $("clear").addEventListener("click", () => { a = b = say = ""; draw(); });
     $("next").addEventListener("click", () => { shift++; draw(); }); $("prev").addEventListener("click", () => { shift--; draw(); });
-    $("go").addEventListener("submit", e => {
-      e.preventDefault();
-      if (!b) return $("pick").scrollIntoView();
-      location.href = `book.html?${new URLSearchParams({ id: h.id, from: a, to: b, guests: $("guests").value })}`;
-    });
+    $("go").addEventListener("submit", e => e.preventDefault());
+    $("guests").addEventListener("change", () => draw());
     draw();
   }
 }
