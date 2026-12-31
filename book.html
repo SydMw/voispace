@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Book your stay | VoiSpace</title><meta name="description" content="Give your details, pay by M-Pesa and get your booking number."><link rel="icon" href="logo.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=1"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=2"></head>
 <body><header id="top"></header>
 <main class="in" id="main"></main>
 <footer id="foot"></footer>
-<script src="data.js?v=1"></script><script src="core.js?v=1"></script><script>
+<script src="data.js?v=2"></script><script src="core.js?v=2"></script><script>
 {
   const h = homeOf(params.get("id")), a = goodDate(params.get("from")), b = goodDate(params.get("to")), guests = parseInt(params.get("guests"));
   const steps = n => `<ol class="steps">${["Your details", "Pay by M-Pesa", "Booked"].map((s, i) => `<li class="${i < n ? "did" : i === n ? "on" : ""}"${i === n ? ' aria-current="step"' : ""}>${s}</li>`).join("")}</ol>`;
@@ -18,7 +18,7 @@
     const side = `<aside class="panel">${photo(h, 'style="border-radius:4px"')}<div><h3>${h.name}</h3><p class="note">${h.area}, Voi</p></div><div class="sum"><div><span>Check in</span><b>${short(a)}</b></div><div><span>Check out</span><b>${short(b)}</b></div><div><span>Guests</span><b>${guests}</b></div></div><div class="sum"><div><span>${money(h.price)} x ${many(n, "night")}</span><span>${money(total)}</span></div><div class="total"><span>Total</span><span>${money(total)}</span></div></div></aside>`;
     const kenyan = s => { const d = s.replace(/[\s()-]/g, "").replace(/^\+?254/, "0"); return /^0[17]\d{8}$/.test(d) ? d.replace(/(\d{4})(\d{3})(\d{3})/, "$1 $2 $3") : ""; };
     const details = () => {
-      $("main").innerHTML = steps(0) + `<div class="book"><form id="f"><h1>Who is coming?</h1><p class="note">VoiSpace uses these details for your booking. The owner sees your first name, never your number.</p>
+      $("main").innerHTML = steps(0) + `<div class="book"><form id="f"><h1>Who is coming?</h1><p class="note">VoiSpace uses these details for your booking. We never give your number to the owner of the home.</p>
         <div class="fields"><label class="wide">Full name<input id="name" autocomplete="name" maxlength="80" required></label><label>M-Pesa phone number<input id="phone" type="tel" autocomplete="tel" placeholder="0712 345 678" required></label><label>Email, if you want a receipt<input id="email" type="email" autocomplete="email"></label>
         <label class="wide">When will you arrive?<select id="arriving">${["Around 2 pm", "Around 4 pm", "Around 6 pm", "After 8 pm", "Not sure yet"].map(x => `<option>${x}</option>`).join("")}</select></label></div><p class="bad" id="bad" role="alert" style="margin-top:14px"></p><button class="btn" style="margin-top:14px">Go to payment</button></form>${side}</div>`;
       for (const k in me) $(k).value = me[k];
@@ -53,7 +53,7 @@
       document.title = "Booked | VoiSpace";
       $("main").innerHTML = steps(2) + `<div class="book"><div><h1>You are booked, ${esc(first(me.name))}</h1><div class="ticket"><div class="no"><small>Booking number</small><b>${x.id}</b></div><div><small>Home</small><b>${h.name}</b></div><div><small>Guests</small><b>${guests}</b></div><div><small>Check in</small><b>${human(a)}</b></div><div><small>Check out</small><b>${human(b)}</b></div><div><small>Paid to VoiSpace</small><b>${money(total)}</b></div><div><small>Your phone</small><b>${me.phone}</b></div></div>
         <h2 style="font-size:26px">What happens next</h2><ul class="next"><li>We send your booking and the directions to your phone.</li><li>If your plans or arrival time change, tell VoiSpace, not the owner.</li></ul><a class="btn" href="${esc(wa(`Hello VoiSpace, my booking number is ${x.id}.`))}" target="_blank" rel="noopener">Message VoiSpace</a>
-        <div class="review"><p>To review the design, see the same booking from the other side.</p><div class="row"><a class="btn line small" href="host.html?host=${h.host}&home=${h.id}">What the host sees</a><a class="btn line small" href="office.html">What VoiSpace sees</a></div></div></div>${side}</div>`;
+        <div class="review"><p>To review the design, see how this booking reaches VoiSpace.</p><div class="row"><a class="btn line small" href="office.html">What VoiSpace sees</a></div></div></div>${side}</div>`;
       scrollTo(0, 0);
     };
     details();

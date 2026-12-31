@@ -18,7 +18,7 @@ const first = name => name.split(" ")[0];
 const toHost = b => b.total - Math.round(b.total * SITE.commission);
 const goodDate = s => /^\d{4}-\d\d-\d\d$/.test(s || "") && iso(parse(s)) === s && s >= today ? s : "";
 
-// The design keeps its bookings in this browser only, so the guest, host and office screens agree.
+// The design keeps its bookings in this browser only, so the guest and office screens agree.
 const KEY = "voispace-design";
 const DB = (() => {
   let old = {};
@@ -57,9 +57,9 @@ const mark = `<svg class="mark" viewBox="414 163 252 252" fill="none" stroke="cu
 const brand = `<a class="brand" href="index.html" aria-label="VoiSpace, home page">${mark}<span>VOI<em>SPACE</em></span></a>`;
 const staff = document.body.dataset.staff;
 $("top").innerHTML = `<div class="in">${brand}<nav aria-label="Main">${staff
-  ? `<a href="host.html"${staff === "host" ? ' aria-current="page"' : ""}>Host page</a><a href="office.html"${staff === "office" ? ' aria-current="page"' : ""}>Office</a><a href="index.html">Guest site</a>`
-  : `<a href="index.html#homes">Homes</a><a href="index.html#how">How it works</a><a href="list.html">List your BnB</a>`}</nav></div>`;
+  ? `<a href="office.html" aria-current="page">Office</a><a href="index.html">Guest site</a>`
+  : `<a href="index.html#homes">Homes</a><a href="index.html#how">How it works</a><a href="index.html#questions">Questions</a>`}</nav></div>`;
 $("foot").innerHTML = `<div class="in"><div>${brand}<p>Your home in Voi and beyond</p></div>
   <div><h3>Guests</h3><a href="index.html#homes">Find a home</a><a href="index.html#how">How it works</a><a href="index.html#questions">Questions</a></div>
-  <div><h3>BnB owners</h3><a href="list.html">List your BnB</a><a href="host.html">Host page</a><a href="office.html">VoiSpace office</a></div>
+  <div><h3>Staff</h3><a href="office.html">VoiSpace office</a></div>
   <div><h3>Talk to us</h3><a href="tel:+${SITE.whatsapp}">${SITE.phone}</a><a href="${esc(wa("Hello VoiSpace, I have a question."))}" target="_blank" rel="noopener">WhatsApp</a></div></div>`;
