@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>VoiSpace: homes to stay in Voi</title><meta name="description" content="Homes to stay in Voi, Kenya. Choose your nights, pay by M-Pesa and deal with one team."><link rel="icon" href="logo.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=4"></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;550;600;650;700&family=Noto+Serif:wght@400;500&display=swap"><link rel="stylesheet" href="styles.css?v=5"></head>
 <body class="night"><header id="top"></header>
 <main>
 <section class="hero"><svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -24,7 +24,7 @@
 <details><summary>When do I get the directions?</summary><p>We send them to your phone before you arrive.</p></details>
 <details><summary>What if I need to cancel?</summary><p>Message VoiSpace as early as you can.</p></details></div></div></section></main>
 <footer id="foot"></footer>
-<script src="data.js?v=4"></script><script src="core.js?v=4"></script><script src="sheet.js?v=4"></script><script>
+<script src="data.js?v=5"></script><script src="core.js?v=5"></script><script src="sheet.js?v=5"></script><script>
 {
   $("area").innerHTML = `<option value="">Anywhere in Voi</option>` + [...new Set(HOMES.map(h => h.area))].sort().map(a => `<option>${a}</option>`).join("");
   $("area").value = params.get("area") || ""; if ($("area").selectedIndex < 0) $("area").value = "";

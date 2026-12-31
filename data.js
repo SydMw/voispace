@@ -2,7 +2,7 @@
 const SITE = {
   phone: "0727 913 094", whatsapp: "254727913094",
   minNights: 2, // the shortest stay
-  sheet: "" // link to the Google Sheet with the taken nights
+  sheet: "https://docs.google.com/spreadsheets/d/1iM9rBuElzrQxNvL8lAWFnpRDjxoHWl-sBM-064mHPxY/edit" // link to the Google Sheet with the taken nights
 };
 const HOMES = [
   ["mbuyu-house", "Mbuyu House", "Mwakingali", "Whole house", 6, 3, 2, 9500, "Wi-Fi, Kitchen, Parking, Garden", "A three bedroom house with a shaded veranda for the evenings."],
